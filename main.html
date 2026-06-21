@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>SME Shield</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22' fill='none'%3E%3Cpath d='M10 2L3 5.5v5.5c0 5 3.5 9.5 7 10.5 3.5-1 7-5.5 7-10.5V5.5L10 2z' stroke='url(%23logoGrad)' stroke-width='2' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M10 5.5L5.5 7.75v3.25c0 3.3 2.3 6.3 4.5 7 2.2-.7 4.5-3.7 4.5-7V7.75L10 5.5z' fill='url(%23logoGrad)' opacity='0.15'/%3E%3Cpath d='M6.5 11l2.5 2.5 5-5' stroke='%2300D4AA' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cdefs%3E%3ClinearGradient id='logoGrad' x1='3' y1='2' x2='17' y2='21' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%2300D4AA'/%3E%3Cstop offset='1' stop-color='%233B82F6'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E">
+  <meta name="description" content="Continuous external attack surface monitoring and cyber exposure intelligence for UK businesses. Identify vulnerabilities before attackers do.">
+  <meta name="robots" content="index, follow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ═══════════════════════════════════════════
+       DESIGN SYSTEM
+       ═══════════════════════════════════════════ */
+    :root {
+      --bg:             #060B14;
+      --bg2:            #0A1120;
+      --bg3:            #0E1629;
+      --surface:        #111D32;
+      --surface2:       #162441;
+      --surfaceHover:   #1A2D4E;
+      --primary:        #00D4AA;
+      --primaryBright:  #2FFFCC;
+      --primaryDim:     rgba(0,212,170,.08);
+      --primaryGlow:    rgba(0,212,170,.18);
+      --primaryBorder:  rgba(0,212,170,.25);
+      --secondary:      #3B82F6;
+      --secondaryDim:   rgba(59,130,246,.08);
+      --secondaryGlow:  rgba(59,130,246,.20);
+      --danger:         #EF4444;
+      --dangerDim:      rgba(239,68,68,.10);
+      --dangerBorder:   rgba(239,68,68,.30);
+      --warn:           #F59E0B;
+      --warnDim:        rgba(245,158,11,.10);
+      --warnBorder:     rgba(245,158,11,.30);
+      --ok:             #10B981;
+      --okDim:          rgba(16,185,129,.10);
+      --text:           #E8EDF5;
+      --textSub:        #94A3B8;
+      --textMuted:      #64748B;
+      --textFaint:      #334155;
+      --border:         rgba(255,255,255,.06);
+      --borderHi:       rgba(255,255,255,.12);
+      --radius:         12px;
+      --radiusSm:       8px;
+      --radiusLg:       16px;
+      --mono:           'JetBrains Mono', monospace;
+      --sans:           'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ─── AMBIENT BACKGROUND ─── */
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .ambient-orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(90px); will-change: transform;
+    }
+    .ambient-orb--1 {
+      width: 55vw; height: 55vw; max-width: 720px; max-height: 720px;
+      top: -18%; left: -12%;
+      background: radial-gradient(circle, rgba(0,212,170,.14) 0%, transparent 68%);
+      animation: orb-drift-1 28s ease-in-out infinite;
+    }
+    .ambient-orb--2 {
+      width: 48vw; height: 48vw; max-width: 640px; max-height: 640px;
+      top: 35%; right: -14%;
+      background: radial-gradient(circle, rgba(59,130,246,.12) 0%, transparent 68%);
+      animation: orb-drift-2 34s ease-in-out infinite;
+    }
+    .ambient-orb--3 {
+      width: 40vw; height: 40vw; max-width: 520px; max-height: 520px;
+      bottom: 5%; left: 20%;
+      background: radial-gradient(circle, rgba(0,212,170,.08) 0%, transparent 70%);
+      animation: orb-drift-3 32s ease-in-out infinite;
+    }
+    .ambient-orb--4 {
+      width: 36vw; height: 36vw; max-width: 480px; max-height: 480px;
+      top: 58%; left: -8%;
+      background: radial-gradient(circle, rgba(99,102,241,.07) 0%, transparent 70%);
+      animation: orb-drift-4 38s ease-in-out infinite;
+    }
+    @keyframes orb-drift-1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(6%, 8%) scale(1.06); }
+      66% { transform: translate(-4%, 4%) scale(.96); }
+    }
+    @keyframes orb-drift-2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      40% { transform: translate(-8%, 6%) scale(1.08); }
+      70% { transform: translate(4%, -5%) scale(.94); }
+    }
+    @keyframes orb-drift-3 {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(10%, -8%); }
+    }
+    @keyframes orb-drift-4 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      45% { transform: translate(12%, -6%) scale(1.05); }
+    }
+    .ambient-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at 50% 20%, black 10%, transparent 72%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 20%, black 10%, transparent 72%);
+      animation: ambient-grid-shift 80s linear infinite;
+    }
+    @keyframes ambient-grid-shift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(48px, 48px); }
+    }
+    .ambient-noise {
+      position: absolute; inset: 0; opacity: .04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+    .ambient-beam {
+      position: absolute; top: 0; left: 50%;
+      width: 1px; height: 100%;
+      background: linear-gradient(180deg, transparent, rgba(0,212,170,.12) 30%, rgba(59,130,246,.08) 60%, transparent);
+      transform: translateX(-50%);
+      opacity: .5;
+      animation: beam-sway 16s ease-in-out infinite;
+    }
+    @keyframes beam-sway {
+      0%, 100% { transform: translateX(-50%) translateX(-120px); opacity: .35; }
+      50% { transform: translateX(-50%) translateX(120px); opacity: .55; }
+    }
+    .ambient-particle {
+      position: absolute; width: 2px; height: 2px; border-radius: 50%;
+      background: var(--primary); opacity: 0;
+      animation: particle-float 12s ease-in-out infinite;
+    }
+    .ambient-particle:nth-child(1) { top: 18%; left: 12%; animation-delay: 0s; animation-duration: 14s; }
+    .ambient-particle:nth-child(2) { top: 42%; left: 78%; animation-delay: 2s; animation-duration: 16s; }
+    .ambient-particle:nth-child(3) { top: 68%; left: 25%; animation-delay: 4s; animation-duration: 13s; }
+    .ambient-particle:nth-child(4) { top: 82%; left: 65%; animation-delay: 1s; animation-duration: 18s; }
+    .ambient-particle:nth-child(5) { top: 30%; left: 45%; animation-delay: 3s; animation-duration: 15s; }
+    .ambient-particle:nth-child(6) { top: 55%; left: 88%; animation-delay: 5s; animation-duration: 17s; }
+    @keyframes particle-float {
+      0%, 100% { opacity: 0; transform: translateY(0); }
+      15% { opacity: .6; }
+      50% { opacity: .35; transform: translateY(-40px); }
+      85% { opacity: 0; }
+    }
+
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+    .wrapWide { max-width: 1360px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+
+    /* ─── NAVIGATION ─── */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      transition: background .35s, border-color .35s, backdrop-filter .35s;
+      border-bottom: 1px solid transparent;
+    }
+    #nav.scrolled {
+      background: rgba(6,11,20,.88);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-bottom-color: var(--border);
+    }
+    .navInner {
+      display: flex; align-items: center;
+      justify-content: space-between; height: 72px;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
+    .logoMark {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.04), rgba(59, 130, 246, 0.04));
+      border: 1.5px solid rgba(0, 212, 170, 0.25);
+      border-radius: 10px;
+      box-shadow: 0 0 16px rgba(0, 212, 170, 0.05);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+    }
+    .logo:hover .logoMark {
+      border-color: rgba(0, 212, 170, 0.50);
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.1), rgba(59, 130, 246, 0.1));
+      box-shadow: 0 0 20px rgba(0, 212, 170, 0.15);
+      transform: translateY(-1px);
+    }
+    .logoText {
+      font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -.03em;
+      font-family: var(--sans);
+    }
+    .logoText span {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .navLinks { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .navLinks a {
+      font-size: 14px; font-weight: 500; color: var(--textSub);
+      text-decoration: none; transition: color .2s; letter-spacing: -.01em;
+    }
+    .navLinks a:hover { color: var(--text); }
+    .navCTA { flex-shrink: 0; }
+
+    .hamburger {
+      display: none; background: none; border: 1px solid var(--border);
+      border-radius: var(--radiusSm); padding: 8px 10px; cursor: pointer; color: var(--text);
+    }
+    .mobileMenu {
+      display: none; position: fixed; top: 72px; left: 0; right: 0;
+      background: rgba(6,11,20,.97); backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border); padding: 32px; z-index: 199;
+      flex-direction: column; gap: 24px;
+    }
+    .mobileMenu.open { display: flex; }
+    .mobileMenu a { font-size: 18px; font-weight: 600; color: var(--text); text-decoration: none; }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--sans); font-size: 14px; font-weight: 600;
+      padding: 12px 24px; border-radius: var(--radiusSm); border: none;
+      cursor: pointer; text-decoration: none; letter-spacing: -.01em;
+      transition: all .2s ease;
+    }
+    .btnPrimary {
+      background: var(--primary); color: #060B14;
+    }
+    .btnPrimary:hover {
+      background: var(--primaryBright); transform: translateY(-1px);
+      box-shadow: 0 8px 32px var(--primaryGlow);
+    }
+    .btnOutline {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--borderHi);
+    }
+    .btnOutline:hover {
+      border-color: var(--primaryBorder); color: var(--primary);
+      background: var(--primaryDim);
+    }
+    .btnLg { padding: 16px 32px; font-size: 15px; border-radius: 10px; }
+    .btnSm { padding: 8px 16px; font-size: 13px; }
+
+    /* ─── SECTION SYSTEM ─── */
+    .section { padding: 120px 0; position: relative; z-index: 1; overflow: hidden; }
+    .sectionAlt {
+      background: linear-gradient(180deg,
+        rgba(10,17,32,.55) 0%,
+        rgba(8,13,24,.35) 50%,
+        rgba(10,17,32,.55) 100%);
+    }
+    .sectionAlt::before {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(0,212,170,.04) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 50%, rgba(59,130,246,.03) 0%, transparent 55%);
+    }
+    .sectionGlow::after {
+      content: '';
+      position: absolute; width: 480px; height: 480px; border-radius: 50%;
+      filter: blur(100px); pointer-events: none; opacity: .35; z-index: 0;
+    }
+    #platform.sectionGlow::after {
+      top: -120px; right: -100px;
+      background: radial-gradient(circle, rgba(0,212,170,.12), transparent 70%);
+    }
+
+    #report.sectionGlow::after {
+      top: 50%; right: -160px; transform: translateY(-50%);
+      background: radial-gradient(circle, rgba(0,212,170,.08), transparent 70%);
+    }
+    .sectionBorder { border-top: 1px solid var(--border); }
+    .section > * { position: relative; z-index: 1; }
+    .sectionHeader { margin-bottom: 64px; }
+    .sectionHeader.center { text-align: center; }
+    .sectionHeader.center .sectionSub { margin-left: auto; margin-right: auto; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px 6px 12px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.10);
+      font-family: var(--sans); font-size: 13px; font-weight: 500;
+      letter-spacing: -.01em; text-transform: none;
+      color: var(--textSub); margin-bottom: 20px;
+      transition: border-color .25s, background .25s;
+    }
+    .eyebrow:hover {
+      border-color: rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+    }
+    .eyebrow svg { flex-shrink: 0; opacity: .75; }
+    .sectionTitle {
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 800; letter-spacing: -.035em; line-height: 1.08;
+      margin-bottom: 16px;
+    }
+    .sectionTitle em { font-style: normal; color: var(--primary); }
+    .sectionSub {
+      font-size: 18px; font-weight: 400; color: var(--textSub);
+      max-width: 560px; line-height: 1.7;
+    }
+
+    /* ═══════════════════════════════════════════
+       HERO
+       ═══════════════════════════════════════════ */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center;
+      padding: 140px 0 100px; position: relative; overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute; top: -20%; left: -15%; width: 70%; height: 120%;
+      background: radial-gradient(ellipse at 30% 40%, rgba(0,212,170,.09) 0%, transparent 55%);
+      pointer-events: none;
+      animation: hero-glow-1 10s ease-in-out infinite alternate;
+    }
+    #hero::after {
+      content: '';
+      position: absolute; top: 10%; right: -10%; width: 50%; height: 80%;
+      background: radial-gradient(ellipse at 70% 50%, rgba(59,130,246,.07) 0%, transparent 55%);
+      pointer-events: none;
+      animation: hero-glow-2 12s ease-in-out infinite alternate;
+    }
+    @keyframes hero-glow-1 {
+      0% { opacity: .7; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+    @keyframes hero-glow-2 {
+      0% { opacity: .6; transform: translateX(0); }
+      100% { opacity: 1; transform: translateX(-3%); }
+    }
+    /* Grid pattern overlay */
+    .heroGrid {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+      opacity: .05;
+      background-image:
+        linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 70%);
+      animation: hero-grid-drift 70s linear infinite;
+    }
+    @keyframes hero-grid-drift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(64px, 64px); }
+    }
+    .heroScanline {
+      position: absolute; left: 0; right: 0; height: 1px; z-index: 0;
+      background: linear-gradient(90deg, transparent, rgba(0,212,170,.25), transparent);
+      opacity: 0;
+      animation: hero-scanline 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes hero-scanline {
+      0%, 100% { top: 0; opacity: 0; }
+      8% { opacity: .6; }
+      50% { top: 100%; opacity: .4; }
+      92% { opacity: 0; }
+    }
+
+    .heroLayout {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 72px; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .heroHeadline {
+      font-size: clamp(40px, 4.8vw, 68px);
+      font-weight: 800; line-height: 1.04;
+      letter-spacing: -.04em; margin-bottom: 28px;
+    }
+    .heroHeadline em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .underline-animated {
+      position: relative;
+      display: inline-block;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .underline-animated::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 2px;
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: underline-draw 1.2s 0.8s cubic-bezier(0.22, 0.68, 0, 1) forwards;
+    }
+    @keyframes underline-draw {
+      to { transform: scaleX(1); }
+    }
+    .underline-draw-loop {
+      position: relative;
+      display: inline-block;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .underline-draw-loop::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 2px;
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: underline-draw-io 2.4s cubic-bezier(0.22, 0.68, 0, 1) infinite;
+    }
+    @keyframes underline-draw-io {
+      0% { transform: scaleX(0); transform-origin: left; }
+      50% { transform: scaleX(1); transform-origin: left; }
+      50.01% { transform-origin: right; }
+      100% { transform: scaleX(0); transform-origin: right; }
+    }
+    .heroSub {
+      font-size: 18px; font-weight: 400;
+      color: var(--textSub); max-width: 520px;
+      line-height: 1.75; margin-bottom: 40px;
+    }
+    .heroActions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 48px; }
+    .heroBadges { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .heroBadge {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--textMuted); font-weight: 500;
+    }
+    .heroBadge svg { flex-shrink: 0; }
+
+    /* ─── HERO DASHBOARD PREVIEW ─── */
+    .heroDash {
+      position: relative; border-radius: var(--radiusLg);
+      background: rgba(17, 29, 50, 0.38);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,.08);
+      overflow: hidden;
+      font-family: var(--sans);
+      box-shadow:
+        0 0 0 1px rgba(0,212,170,.04),
+        0 32px 80px -12px rgba(0,0,0,.6),
+        0 0 120px -40px rgba(0,212,170,.08);
+    }
+    .heroDash .dashBar {
+      background: rgba(14, 22, 41, 0.42);
+    }
+    .heroDash .dashMeta {
+      background: rgba(14, 22, 41, 0.32);
+    }
+    .heroDash .dashMetric {
+      background: rgba(10, 17, 32, 0.32);
+    }
+    .heroDash .dashMetric:hover {
+      background: rgba(22, 36, 65, 0.42);
+    }
+    .heroDash .dashCheck {
+      background: rgba(10, 17, 32, 0.26);
+    }
+    .heroDash .dashCheck:hover {
+      background: rgba(17, 29, 50, 0.38);
+    }
+    .heroDash .dashTitle,
+    .heroDash .dashMeta,
+    .heroDash .dashMetaLabel,
+    .heroDash .dashMetaVal,
+    .heroDash .scoreLbl,
+    .heroDash .dashMetricVal,
+    .heroDash .dashCheckSub,
+    .heroDash .dashCheckBadge,
+    .heroDash .dashScanStatus {
+      font-family: var(--sans);
+    }
+    .heroDash::before {
+      content: '';
+      position: absolute; top: -1px; left: 20%; right: 20%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    }
+    .dashBar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 18px; background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+    }
+    .dashDots { display: flex; gap: 6px; }
+    .dashDot { width: 10px; height: 10px; border-radius: 50%; background: var(--textFaint); }
+    .dashDot.r { background: #EF4444; }
+    .dashDot.y { background: #F59E0B; }
+    .dashDot.g { background: #10B981; }
+    .dashTitle {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--textMuted); margin-left: 6px;
+    }
+    .dashMeta {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 18px; background: rgba(14, 22, 41, 0.6);
+      border-bottom: 1px solid var(--border);
+      font-size: 10px; font-family: var(--mono); color: var(--textMuted);
+    }
+    .dashMetaDot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ok); margin-right: 6px;
+    }
+    .dashMetaDot.pulsing {
+      animation: metaPulse 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes metaPulse {
+      0% { opacity: 0.4; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      100% { opacity: 1; box-shadow: 0 0 8px 2px rgba(16, 185, 129, 0.4); }
+    }
+    .dashMetaLabel { color: var(--textFaint); font-weight: 600; margin-right: 4px; }
+    .dashMetaVal { color: var(--textSub); }
+    .dashBody { padding: 20px; }
+
+    /* Score ring */
+    .dashTopRow { display: grid; grid-template-columns: auto 1fr; gap: 24px; margin-bottom: 20px; }
+    .scoreRing { position: relative; width: 100px; height: 100px; }
+    .scoreRing svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .scoreRing circle {
+      fill: none; stroke-width: 6; stroke-linecap: round;
+    }
+    .scoreTrack { stroke: var(--border); }
+    .scoreFill {
+      stroke: var(--danger);
+      stroke-dasharray: 283;
+      stroke-dashoffset: 283;
+      transition: stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1), stroke .4s;
+    }
+    .scoreValue {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .scoreNum {
+      font-size: 28px; font-weight: 800; letter-spacing: -.03em;
+      line-height: 1; color: var(--danger);
+    }
+    .scoreLbl { font-size: 9px; font-weight: 600; color: var(--textMuted); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+
+    .dashMetrics { display: flex; flex-direction: column; justify-content: center; gap: 8px; width: 100%; }
+    .dashMetric {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: rgba(10, 17, 32, 0.6);
+      border: 1px solid var(--border); border-radius: var(--radiusSm);
+      transition: all 0.2s ease;
+    }
+    .dashMetric:hover {
+      border-color: var(--borderHi);
+      background: rgba(22, 36, 65, 0.6);
+    }
+    .dashMetricLabel {
+      color: var(--textSub); font-size: 11px; font-weight: 500;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dashMetricLabel::before {
+      content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+    }
+    .dashMetric:nth-child(1) .dashMetricLabel::before { background: var(--danger); }
+    .dashMetric:nth-child(2) .dashMetricLabel::before { background: var(--warn); }
+    .dashMetric:nth-child(3) .dashMetricLabel::before { background: var(--warn); }
+    
+    .dashMetricVal {
+      font-family: var(--mono); font-weight: 700; font-size: 12px;
+      padding: 2px 8px; border-radius: 4px;
+    }
+    .dashMetricVal.crit {
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    .dashMetricVal.warn {
+      color: var(--warn);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    /* Check rows in dashboard */
+    .dashChecks { display: flex; flex-direction: column; gap: 6px; }
+    .dashCheck {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: rgba(10, 17, 32, 0.4);
+      border: 1px solid var(--border); border-radius: var(--radiusSm);
+      transition: all 0.2s ease;
+    }
+    .dashCheck:hover {
+      border-color: rgba(0, 212, 170, 0.2);
+      background: rgba(17, 29, 50, 0.6);
+      transform: translateX(2px);
+    }
+    .dashCheckLeft { display: flex; align-items: center; gap: 12px; }
+    .dashCheckDot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dashCheckDot.crit { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .dashCheckDot.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    .dashCheckDot.ok { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+    
+    .dashCheckText { display: flex; flex-direction: column; gap: 2px; }
+    .dashCheckLabel {
+      font-size: 12px; font-weight: 600; color: var(--text);
+    }
+    .dashCheckSub {
+      font-family: var(--mono); font-size: 9.5px; color: var(--textMuted);
+    }
+    .dashCheckRight { display: flex; align-items: center; }
+    .dashCheckBadge {
+      font-family: var(--mono); font-size: 10px; font-weight: 600;
+      padding: 3px 8px; border-radius: 4px; text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .dashCheckBadge.crit {
+      color: var(--danger); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    .dashCheckBadge.warn {
+      color: var(--warn); background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    .dashCheckBadge.ok {
+      color: var(--ok); background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    /* Hero dash — StealthWriter-style cycling demo */
+    .heroDash { transition: box-shadow .4s; }
+    .heroDash.scanning {
+      box-shadow:
+        0 0 0 1px rgba(0,212,170,.12),
+        0 32px 80px -12px rgba(0,0,0,.6),
+        0 0 60px -20px rgba(0,212,170,.15);
+    }
+    .dashScanBar {
+      height: 2px; background: var(--border); margin-bottom: 16px;
+      border-radius: 2px; overflow: hidden; opacity: 0;
+      transition: opacity .3s;
+    }
+    .dashScanBar.active { opacity: 1; }
+    .dashScanBarFill {
+      height: 100%; width: 0; border-radius: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width .1s linear;
+    }
+    .dashScanStatus {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 10px; font-weight: 500;
+      color: var(--primary); letter-spacing: .04em;
+      margin-bottom: 14px; min-height: 18px;
+      opacity: 0; transform: translateY(4px);
+      transition: opacity .3s, transform .3s;
+    }
+    .dashScanStatus.visible { opacity: 1; transform: translateY(0); }
+    .dashScanStatus .scanDot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--primary); animation: scanPulse 1s ease infinite;
+    }
+    @keyframes scanPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(.8); }
+    }
+    .dashMetaVal { transition: opacity .35s, transform .35s; display: inline-block; }
+    .dashMetaVal.fading { opacity: 0; transform: translateY(-6px); }
+    .dashMetaVal.entering { opacity: 0; transform: translateY(6px); }
+    .dashContentFade {
+      transition: opacity .4s, transform .4s;
+    }
+    .dashContentFade.fading { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .dashMetricVal, .scoreNum { transition: opacity .3s; }
+    .dashCheck {
+      opacity: 0; transform: translateX(-8px);
+      animation: checkSlideIn .45s ease forwards;
+    }
+    @keyframes checkSlideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .dashCheck:nth-child(1) { animation-delay: .05s; }
+    .dashCheck:nth-child(2) { animation-delay: .12s; }
+    .dashCheck:nth-child(3) { animation-delay: .19s; }
+    .dashCheck:nth-child(4) { animation-delay: .26s; }
+
+    /* ═══════════════════════════════════════════
+       TRUST BAR
+       ═══════════════════════════════════════════ */
+    .trustBar {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg,
+        rgba(10,17,32,.65) 0%,
+        rgba(8,13,24,.45) 50%,
+        rgba(10,17,32,.65) 100%);
+      position: relative; z-index: 1; overflow: hidden;
+    }
+    .trustBar::before {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(0,212,170,.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(59,130,246,.04) 0%, transparent 60%);
+    }
+    .trustBar > .wrap { position: relative; z-index: 1; }
+    .trustGrid {
+      display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr 1px 1fr;
+      gap: 0; align-items: center;
+    }
+    .trustDivider { width: 1px; height: 48px; background: var(--border); }
+    .trustStat { text-align: center; padding: 0 20px; }
+    .trustNum {
+      font-size: 40px; font-weight: 800; letter-spacing: -.04em;
+      line-height: 1; margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .trustLabel { font-size: 13px; color: var(--textMuted); font-weight: 500; line-height: 1.4; }
+
+    /* ═══════════════════════════════════════════
+       PRICING
+       ═══════════════════════════════════════════ */
+    .pricingGrid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+    }
+    .pricingCard {
+      background: rgba(17,29,50,.38);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radiusLg); padding: 36px 32px;
+      position: relative; transition: border-color .25s, transform .25s;
+    }
+    .pricingCard:hover { border-color: var(--borderHi); transform: translateY(-2px); }
+    .pricingCard.featured {
+      border-color: var(--primaryBorder);
+      box-shadow: 0 0 0 1px rgba(0,212,170,.08), 0 24px 64px -16px rgba(0,212,170,.12);
+    }
+    .pricingCard.featured::before {
+      content: 'Most popular';
+      position: absolute; top: -1px; right: 28px;
+      background: var(--primary); color: #060B14;
+      font-family: var(--mono); font-size: 9px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 0 0 6px 6px;
+    }
+    .pricingTier {
+      font-family: var(--mono); font-size: 10px; font-weight: 500;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--textMuted); margin-bottom: 14px;
+    }
+    .pricingAmt {
+      font-size: clamp(44px, 5vw, 56px); font-weight: 800;
+      letter-spacing: -.05em; line-height: 1; margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--text), var(--textSub));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .pricingCard.featured .pricingAmt {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .pricingAmt sup { font-size: .45em; vertical-align: super; }
+    .pricingCad { font-size: 13px; color: var(--textMuted); margin-bottom: 24px; }
+    .pricingDivider { height: 1px; background: var(--border); margin-bottom: 22px; }
+    .pricingFeatures {
+      list-style: none; display: flex; flex-direction: column;
+      gap: 10px; margin-bottom: 28px;
+    }
+    .pricingFeatures li {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 13px; color: var(--textSub); line-height: 1.55;
+    }
+    .pricingFeatures li::before {
+      content: '';
+      width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px;
+      border-radius: 50%; background: var(--okDim);
+      border: 1px solid rgba(16,185,129,.3);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5l2.5 2.5 3.5-4' stroke='%2310B981' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: center; background-size: 9px;
+    }
+    .pricingCard .btn { width: 100%; justify-content: center; }
+    .pricingFootnote {
+      text-align: center; font-size: 13px; color: var(--textFaint);
+      margin-top: 24px;
+    }
+    .pricingFootnote a {
+      color: var(--primary); text-decoration: none; font-weight: 500;
+    }
+    .pricingFootnote a:hover { text-decoration: underline; }
+
+    /* ═══════════════════════════════════════════
+       EXPOSURE INTELLIGENCE DASHBOARD
+       ═══════════════════════════════════════════ */
+    .dashSection { overflow: hidden; }
+    .dashPreview {
+      background: rgba(17, 29, 50, 0.38);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radiusLg);
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(0,212,170,.03),
+        0 32px 80px -12px rgba(0,0,0,.55),
+        0 0 100px -40px rgba(0,212,170,.06);
+    }
+    .dashPreviewBar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 28px; background: rgba(14, 22, 41, 0.42);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .dashPreviewTitle {
+      font-family: var(--sans); font-size: 13px;
+      color: var(--textSub); font-weight: 600; letter-spacing: -.01em;
+    }
+    .dashPreviewLive {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 9999px;
+      font-family: var(--sans); font-size: 12px; font-weight: 500;
+      color: var(--ok); background: var(--okDim);
+      border: 1px solid rgba(16,185,129,.2);
+    }
+    .liveDot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ok); animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+    .dashPreviewBody { padding: 28px 32px 32px; }
+    .dashPreviewGrid {
+      display: grid; grid-template-columns: 272px 1fr;
+      gap: 32px; align-items: start;
+    }
+
+    /* Left column: score + summary */
+    .dashLeft {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .bigScore {
+      background: rgba(10,17,32,.32); border: 1px solid var(--border);
+      border-radius: var(--radiusLg); padding: 24px 20px 20px;
+      text-align: center;
+    }
+    .bigScoreLabel {
+      display: block;
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .1em; color: var(--textFaint);
+      margin-bottom: 16px;
+    }
+    .bigScoreRing {
+      position: relative; width: 152px; height: 152px;
+      margin: 0 auto 18px;
+    }
+    .bigScoreRing svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .bigScoreRing circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+    .bigScoreTrack { stroke: rgba(255,255,255,.06); }
+    .bigScoreFill {
+      stroke: var(--danger);
+      stroke-dasharray: 396;
+      stroke-dashoffset: 396;
+      transition: stroke-dashoffset 2s cubic-bezier(.4,0,.2,1), stroke .4s;
+    }
+    .bigScoreValue {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2px;
+    }
+    .bigScoreNum {
+      font-size: 44px; font-weight: 800; letter-spacing: -.05em;
+      line-height: 1; color: var(--danger);
+      font-variant-numeric: tabular-nums;
+    }
+    .bigScoreOf {
+      font-size: 11px; font-weight: 500; color: var(--textFaint);
+      letter-spacing: .02em;
+    }
+    .bigScoreGrade {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; padding: 8px 12px; border-radius: var(--radiusSm);
+      font-size: 11px; font-weight: 600; line-height: 1.35;
+      background: var(--dangerDim); color: var(--danger);
+      border: 1px solid var(--dangerBorder);
+      letter-spacing: -.01em;
+    }
+    .bigScoreGrade svg { flex-shrink: 0; }
+
+    .dashSummaryCards {
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .dashSummaryCard {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 14px 11px 12px;
+      background: rgba(10,17,32,.28);
+      border: 1px solid var(--border); border-radius: var(--radiusSm);
+      border-left: 3px solid transparent;
+      transition: border-color .25s, background .25s;
+    }
+    .dashSummaryCard:hover {
+      background: rgba(22,36,65,.38);
+      border-color: var(--borderHi);
+    }
+    .dashSummaryCard:nth-child(1) { border-left-color: var(--danger); }
+    .dashSummaryCard:nth-child(2) { border-left-color: #F97316; }
+    .dashSummaryCard:nth-child(3) { border-left-color: var(--warn); }
+    .dashSummaryCard:nth-child(4) { border-left-color: var(--ok); }
+    .dashSummaryLabel { font-size: 12px; color: var(--textMuted); font-weight: 500; }
+    .dashSummaryVal {
+      font-family: var(--mono); font-size: 15px; font-weight: 700;
+      font-variant-numeric: tabular-nums; min-width: 20px; text-align: right;
+    }
+    .dashSummaryVal.crit { color: var(--danger); }
+    .dashSummaryVal.warn { color: var(--warn); }
+    .dashSummaryVal.ok { color: var(--ok); }
+
+    /* Right column: findings table */
+    .dashRight { min-width: 0; }
+    .findingsPanel {
+      background: rgba(10,17,32,.22);
+      border: 1px solid var(--border);
+      border-radius: var(--radiusLg);
+      padding: 4px 4px 8px;
+    }
+    .findingsTable {
+      width: 100%; border-collapse: separate; border-spacing: 0 5px;
+      background: transparent; table-layout: fixed;
+    }
+    .findingsTable col.col-sev { width: 100px; }
+    .findingsTable col.col-finding { width: auto; }
+    .findingsTable col.col-cat { width: 120px; }
+    .findingsTable col.col-status { width: 124px; }
+    .findingsTable th {
+      text-align: left; padding: 10px 14px 8px;
+      font-family: var(--sans); font-size: 10px; font-weight: 600;
+      letter-spacing: .07em; text-transform: uppercase;
+      color: var(--textFaint);
+    }
+    .findingsTable th:last-child { text-align: right; }
+    .findingsTable tbody tr {
+      transition: transform .28s cubic-bezier(.22,.68,0,1), filter .28s;
+      cursor: default;
+    }
+    .findingsTable tbody tr td {
+      padding: 12px 14px; font-size: 13px;
+      color: var(--textSub); vertical-align: middle;
+      background: rgba(14,22,41,.38);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background .25s, border-color .25s;
+    }
+    .findingsTable tbody tr td:first-child {
+      border-left: 1px solid var(--border);
+      border-radius: var(--radiusSm) 0 0 var(--radiusSm);
+    }
+    .findingsTable tbody tr td:last-child {
+      border-right: 1px solid var(--border);
+      border-radius: 0 var(--radiusSm) var(--radiusSm) 0;
+      text-align: right;
+      padding-right: 12px;
+      overflow: visible;
+    }
+    .findingsTable tbody tr td.finding-text {
+      font-weight: 500; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .findingsTable tbody tr td.finding-cat {
+      font-size: 12px; color: var(--textFaint);
+    }
+    .statusPill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 3px 9px; border-radius: 9999px;
+      font-size: 10px; font-weight: 600; letter-spacing: -.01em;
+      white-space: nowrap; max-width: 100%; box-sizing: border-box;
+    }
+    .statusPill.open { color: var(--danger); background: var(--dangerDim); border: 1px solid var(--dangerBorder); }
+    .statusPill.monitor { color: var(--warn); background: var(--warnDim); border: 1px solid var(--warnBorder); }
+    .statusPill.info { color: var(--textMuted); background: rgba(255,255,255,.04); border: 1px solid var(--border); }
+    .findingsTable tbody tr:hover {
+      transform: translateY(-3px) scale(1.005);
+      position: relative; z-index: 2;
+      filter: drop-shadow(0 10px 28px rgba(0,0,0,.45));
+    }
+    .findingsTable tbody tr:hover td {
+      background: rgba(22,36,65,.52);
+      border-color: var(--borderHi);
+    }
+    .findingsTable tbody tr.threat-pop {
+      opacity: 0;
+    }
+    .findingsTable tbody tr.threat-pop.animate-in {
+      animation: threatPop .5s cubic-bezier(.22,.68,0,1) forwards;
+    }
+    @keyframes threatPop {
+      0% { opacity: 0; transform: translateY(12px) scale(.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .findingsTable tbody tr.threat-pop.animate-in:nth-child(1) { animation-delay: .05s; }
+    .findingsTable tbody tr.threat-pop.animate-in:nth-child(2) { animation-delay: .10s; }
+    .findingsTable tbody tr.threat-pop.animate-in:nth-child(3) { animation-delay: .15s; }
+    .findingsTable tbody tr.threat-pop.animate-in:nth-child(4) { animation-delay: .20s; }
+    .findingsTable tbody tr.threat-pop.animate-in:nth-child(5) { animation-delay: .25s; }
+    .findingsTable tbody tr.threat-pop.animate-in:nth-child(6) { animation-delay: .30s; }
+    .findingsTable tbody tr.threat-pop.animate-in:nth-child(7) { animation-delay: .35s; }
+    .findingsTable tbody tr.threat-pop.animate-in:nth-child(8) { animation-delay: .40s; }
+    .findingsTable tbody tr:hover .sevBadge {
+      transform: scale(1.06);
+      box-shadow: 0 0 12px -2px currentColor;
+    }
+    .sevBadge {
+      display: inline-flex; padding: 3px 10px; border-radius: 9999px;
+      font-family: var(--sans); font-size: 10px; font-weight: 600;
+      letter-spacing: .02em; text-transform: uppercase;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .sevBadge.critical { background: var(--dangerDim); color: var(--danger); border: 1px solid var(--dangerBorder); }
+    .sevBadge.high { background: rgba(249,115,22,.10); color: #F97316; border: 1px solid rgba(249,115,22,.30); }
+    .sevBadge.medium { background: var(--warnDim); color: var(--warn); border: 1px solid var(--warnBorder); }
+    .sevBadge.low { background: var(--okDim); color: var(--ok); border: 1px solid rgba(16,185,129,.25); }
+
+    .dashPreviewFooter {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 18px 28px; border-top: 1px solid var(--border);
+      background: rgba(14, 22, 41, 0.42);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .dashPreviewFootNote {
+      font-size: 12px; color: var(--textFaint); line-height: 1.5; max-width: 520px;
+    }
+
+
+
+    /* ═══════════════════════════════════════════
+       HOW IT WORKS
+       ═══════════════════════════════════════════ */
+    .processGrid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: var(--radiusLg);
+      overflow: hidden;
+    }
+    .processStep {
+      background: var(--surface); padding: 40px 32px;
+      position: relative; transition: background .25s;
+    }
+    .processStep:hover { background: var(--surface2); }
+    .processNum {
+      font-family: var(--mono); font-size: 52px; font-weight: 800;
+      color: var(--textFaint); letter-spacing: -.04em;
+      line-height: 1; margin-bottom: 24px;
+      opacity: .5;
+    }
+    .processStep:hover .processNum { color: var(--primary); opacity: 1; }
+    .processTitle {
+      font-size: 18px; font-weight: 700; letter-spacing: -.02em;
+      margin-bottom: 12px;
+    }
+    .processDesc {
+      font-size: 14px; color: var(--textSub); line-height: 1.7;
+    }
+    .processIcon {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .processIcon.i1 { background: var(--primaryDim); border: 1px solid var(--primaryBorder); }
+    .processIcon.i2 { background: var(--secondaryDim); border: 1px solid rgba(59,130,246,.25); }
+    .processIcon.i3 { background: var(--warnDim); border: 1px solid var(--warnBorder); }
+    .processIcon.i4 { background: var(--okDim); border: 1px solid rgba(16,185,129,.25); }
+
+    /* ═══════════════════════════════════════════
+       REPORT PREVIEW
+       ═══════════════════════════════════════════ */
+    .reportLayout {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center;
+    }
+    .reportFeatures { display: flex; flex-direction: column; gap: 24px; }
+    .reportFeature {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 20px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      transition: border-color .25s;
+    }
+    .reportFeature:hover { border-color: var(--borderHi); }
+    .reportFeatureIcon {
+      width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0;
+      background: var(--primaryDim); border: 1px solid var(--primaryBorder);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .reportFeatureTitle { font-size: 15px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 4px; }
+    .reportFeatureDesc { font-size: 13px; color: var(--textSub); line-height: 1.65; }
+
+    .reportPreviewCard {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radiusLg); overflow: hidden;
+      box-shadow: 0 24px 64px -16px rgba(0,0,0,.5);
+    }
+    .reportPreviewHeader {
+      padding: 24px 28px; background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .reportPreviewHeaderLeft { display: flex; align-items: center; gap: 12px; }
+    .reportPreviewBadge {
+      padding: 4px 10px; border-radius: 4px; font-size: 10px;
+      font-family: var(--mono); font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase;
+      background: var(--dangerDim); color: var(--danger);
+      border: 1px solid var(--dangerBorder);
+    }
+    .reportPreviewTitle { font-size: 14px; font-weight: 600; }
+    .reportPreviewDate { font-size: 12px; color: var(--textFaint); }
+    .reportPreviewBody { padding: 28px; }
+    .reportExecSummary {
+      padding: 20px; background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radiusSm); margin-bottom: 20px;
+    }
+    .reportExecLabel {
+      font-family: var(--mono); font-size: 10px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--primary); margin-bottom: 10px;
+    }
+    .reportExecText { font-size: 13px; color: var(--textSub); line-height: 1.7; }
+    .reportBarChart { display: flex; flex-direction: column; gap: 10px; }
+    .reportBar { display: flex; align-items: center; gap: 12px; }
+    .reportBarLabel { font-size: 12px; color: var(--textMuted); width: 72px; flex-shrink: 0; }
+    .reportBarTrack {
+      flex: 1; height: 8px; background: var(--border);
+      border-radius: 4px; overflow: hidden;
+    }
+    .reportBarFill { height: 100%; border-radius: 4px; transition: width 1.5s cubic-bezier(.4,0,.2,1); }
+    .reportBarFill.crit { background: var(--danger); }
+    .reportBarFill.high { background: #F97316; }
+    .reportBarFill.med { background: var(--warn); }
+    .reportBarFill.low { background: var(--ok); }
+    .reportBarVal {
+      font-family: var(--mono); font-size: 12px; font-weight: 600;
+      width: 24px; text-align: right; color: var(--textSub);
+    }
+
+    /* ═══════════════════════════════════════════
+       INDUSTRY SOLUTIONS
+       ═══════════════════════════════════════════ */
+    .industryGrid {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+    .industryCard {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px 24px;
+      text-align: center; transition: all .25s;
+      cursor: default;
+    }
+    .industryCard:hover {
+      border-color: var(--primaryBorder);
+      background: var(--surface2);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px -8px rgba(0,0,0,.4);
+    }
+    .industryIcon {
+      width: 52px; height: 52px; border-radius: 12px;
+      background: var(--primaryDim); border: 1px solid var(--primaryBorder);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .industryCard:hover .industryIcon {
+      background: var(--primaryGlow);
+    }
+    .industryTitle {
+      font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+      margin-bottom: 8px;
+    }
+    .industryDesc {
+      font-size: 12px; color: var(--textMuted); line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════
+       CTA SECTION
+       ═══════════════════════════════════════════ */
+    .ctaSection {
+      padding: 120px 0; position: relative; overflow: hidden; z-index: 1;
+    }
+    .ctaSection::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 50%, rgba(0,212,170,.10) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 50%, rgba(59,130,246,.08) 0%, transparent 50%);
+      pointer-events: none;
+      animation: cta-glow 8s ease-in-out infinite alternate;
+    }
+    @keyframes cta-glow {
+      0% { opacity: .7; }
+      100% { opacity: 1; }
+    }
+    .ctaInner {
+      position: relative; z-index: 1;
+      text-align: center; max-width: 720px; margin: 0 auto;
+    }
+    .ctaTitle {
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 800; letter-spacing: -.035em; line-height: 1.08;
+      margin-bottom: 20px;
+    }
+    .ctaTitle em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .ctaSub {
+      font-size: 18px; color: var(--textSub); line-height: 1.7;
+      margin-bottom: 40px;
+    }
+    .ctaActions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .ctaNote {
+      margin-top: 20px; font-size: 13px; color: var(--textFaint);
+    }
+
+    /* ═══════════════════════════════════════════
+       CONTACT FORM
+       ═══════════════════════════════════════════ */
+    .contactGrid {
+      display: grid; grid-template-columns: 1fr 1.4fr;
+      gap: 72px; align-items: start;
+    }
+    .contactTitle {
+      font-size: clamp(28px, 3.2vw, 40px);
+      font-weight: 800; letter-spacing: -.03em; line-height: 1.1;
+      margin-bottom: 18px;
+    }
+    .contactBody {
+      font-size: 16px; color: var(--textSub); line-height: 1.7; margin-bottom: 36px;
+    }
+    .contactFeatures { display: flex; flex-direction: column; gap: 18px; }
+    .contactFeature {
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .contactFeatureIcon {
+      width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
+      background: var(--primaryDim); border: 1px solid var(--primaryBorder);
+      display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    }
+    .contactFeatureText { font-size: 14px; color: var(--textSub); line-height: 1.6; }
+    .contactFeatureText strong { color: var(--text); display: block; margin-bottom: 2px; font-weight: 600; }
+
+    .formPanel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radiusLg); padding: 40px;
+    }
+    .formHeading { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 4px; }
+    .formSubhead { font-size: 13px; color: var(--textMuted); margin-bottom: 28px; }
+    .formRow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .formGroup { margin-bottom: 17px; }
+    .formLabel {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--textMuted); margin-bottom: 6px; letter-spacing: .01em;
+    }
+    .formLabel .req { color: var(--primary); margin-left: 2px; }
+    .formInput, .formSelect, .formTextarea {
+      width: 100%; background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radiusSm); padding: 11px 14px;
+      font-family: var(--sans); font-size: 14px; color: var(--text);
+      outline: none; transition: border-color .2s, box-shadow .2s;
+      appearance: none; -webkit-appearance: none;
+    }
+    .formInput:focus, .formSelect:focus, .formTextarea:focus {
+      border-color: var(--primaryBorder);
+      box-shadow: 0 0 0 3px var(--primaryDim);
+    }
+    .formInput::placeholder, .formTextarea::placeholder { color: var(--textFaint); }
+    .formSelect {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%2364748B' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+      padding-right: 36px; cursor: pointer;
+    }
+    .formSelect option { background: var(--surface); color: var(--text); }
+    .formTextarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+    .formInput.invalid, .formSelect.invalid { border-color: var(--danger); }
+    .formError { font-size: 11px; color: var(--danger); margin-top: 4px; display: none; }
+    .formError.show { display: block; }
+    .hp { position: absolute; left: -9999px; top: -9999px; opacity: 0; height: 0; pointer-events: none; overflow: hidden; }
+    .formSubmit {
+      width: 100%; background: var(--primary); color: #060B14;
+      border: none; border-radius: var(--radiusSm); padding: 14px;
+      font-family: var(--sans); font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .formSubmit:hover:not(:disabled) {
+      background: var(--primaryBright); transform: translateY(-1px);
+      box-shadow: 0 8px 28px var(--primaryGlow);
+    }
+    .formSubmit:disabled { opacity: .5; cursor: not-allowed; }
+    .formNote { text-align: center; font-size: 11px; color: var(--textFaint); margin-top: 12px; }
+    .formSuccess { display: none; flex-direction: column; align-items: center; text-align: center; padding: 52px 24px; gap: 14px; }
+    .formSuccess.show { display: flex; }
+    .successCircle {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--okDim); border: 2px solid var(--ok);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; color: var(--ok);
+    }
+    .successTitle { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+    .successMsg { font-size: 14px; color: var(--textSub); max-width: 340px; line-height: 1.7; }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════ */
+    footer {
+      padding: 40px 0; border-top: 1px solid var(--border);
+      position: relative; z-index: 1;
+    }
+    .footerInner {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 24px;
+    }
+    .footerLeft {
+      display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    }
+    .footerDesc {
+      font-size: 13px; color: var(--textMuted); max-width: 320px; line-height: 1.6;
+    }
+    .footerLinks {
+      display: flex; align-items: center; gap: 24px; list-style: none; flex-wrap: wrap;
+    }
+    .footerLinks a {
+      font-size: 13px; color: var(--textMuted); text-decoration: none; transition: color .2s;
+    }
+    .footerLinks a:hover {
+      color: var(--text);
+    }
+    .footerCopy {
+      font-size: 12px; color: var(--textFaint); white-space: nowrap;
+    }
+
+    /* ═══════════════════════════════════════════
+       ANIMATIONS
+       ═══════════════════════════════════════════ */
+    [data-reveal] {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    [data-reveal].revealed { opacity: 1; transform: none; }
+    @keyframes btnSpin { to { transform: rotate(360deg); } }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+       ═══════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .heroLayout { grid-template-columns: 1fr; gap: 48px; }
+      .heroHeadline { font-size: 42px; }
+      .trustGrid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+      .trustDivider { display: none; }
+      .dashPreviewGrid { grid-template-columns: 1fr; }
+      .findingsPanel { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .findingsTable { min-width: 580px; }
+      .bigScoreRing { width: 140px; height: 140px; }
+
+      .processGrid { grid-template-columns: repeat(2, 1fr); }
+      .reportLayout { grid-template-columns: 1fr; gap: 40px; }
+      .industryGrid { grid-template-columns: repeat(3, 1fr); }
+      .contactGrid { grid-template-columns: 1fr; gap: 40px; }
+      .pricingGrid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .navLinks, .navCTA { display: none; }
+      .hamburger { display: flex; align-items: center; }
+      #hero { min-height: auto; padding: 120px 0 60px; }
+      .heroHeadline { font-size: 34px; }
+      .section { padding: 80px 0; }
+      .trustGrid { grid-template-columns: 1fr 1fr; }
+      .processGrid { grid-template-columns: 1fr; }
+      .industryGrid { grid-template-columns: 1fr 1fr; }
+      .formPanel { padding: 24px 18px; }
+      .formRow { grid-template-columns: 1fr; }
+      .footerInner { flex-direction: column; align-items: flex-start; gap: 24px; }
+      .footerLeft { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      [data-reveal] { opacity: 1; transform: none; }
+    }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- Ambient background -->
+<div class="ambient-bg" aria-hidden="true">
+  <div class="ambient-orb ambient-orb--1"></div>
+  <div class="ambient-orb ambient-orb--2"></div>
+  <div class="ambient-orb ambient-orb--3"></div>
+  <div class="ambient-orb ambient-orb--4"></div>
+  <div class="ambient-grid"></div>
+  <div class="ambient-beam"></div>
+  <span class="ambient-particle"></span>
+  <span class="ambient-particle"></span>
+  <span class="ambient-particle"></span>
+  <span class="ambient-particle"></span>
+  <span class="ambient-particle"></span>
+  <span class="ambient-particle"></span>
+  <div class="ambient-noise"></div>
+</div>
+
+<!-- ═══ NAVIGATION ═══ -->
+<nav id="nav">
+  <div class="wrap navInner">
+    <a href="#" class="logo" aria-label="SME Shield home">
+      <div class="logoMark" aria-hidden="true">
+        <svg width="20" height="22" viewBox="0 0 20 22" fill="none">
+          <path d="M10 2L3 5.5v5.5c0 5 3.5 9.5 7 10.5 3.5-1 7-5.5 7-10.5V5.5L10 2z" stroke="url(#logoGradNav)" stroke-width="2" stroke-linejoin="round" fill="none"/>
+          <path d="M10 5.5L5.5 7.75v3.25c0 3.3 2.3 6.3 4.5 7 2.2-.7 4.5-3.7 4.5-7V7.75L10 5.5z" fill="url(#logoGradNav)" opacity="0.15"/>
+          <path d="M6.5 11l2.5 2.5 5-5" stroke="#00D4AA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="logoGradNav" x1="3" y1="2" x2="17" y2="21" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#00D4AA"/>
+              <stop offset="1" stop-color="#3B82F6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="logoText">SME<span>Shield</span></span>
+    </a>
+    <ul class="navLinks" role="list">
+      <li><a href="#platform">Platform</a></li>
+
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#industries">Industries</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="btn btnPrimary navCTA">Request a call</a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<div class="mobileMenu" id="mobileMenu" aria-hidden="true">
+  <a href="#platform" onclick="closeMobile()">Platform</a>
+
+  <a href="#pricing" onclick="closeMobile()">Pricing</a>
+  <a href="#industries" onclick="closeMobile()">Industries</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+
+<!-- ═══ HERO ═══ -->
+<section id="hero" aria-labelledby="heroHeadline">
+  <div class="heroGrid"></div>
+  <div class="heroScanline" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="heroLayout">
+
+      <!-- LEFT -->
+      <div class="heroLeft">
+        <div class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L13.5 9.5L20 8L14.5 12.5L16 19L12 15.5L8 19L9.5 12.5L4 8L10.5 9.5L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>External Attack Surface Intelligence</div>
+        <h1 class="heroHeadline" id="heroHeadline">
+          See your business<br>the way an <span class="underline-animated">attacker</span> does.
+        </h1>
+        <p class="heroSub">
+          SME Shield maps your organisation's external exposure — leaked credentials, misconfigured services, vulnerable infrastructure — and delivers prioritised remediation intelligence before a breach occurs.
+        </p>
+        <div class="heroActions">
+          <a href="#contact" class="btn btnPrimary btnLg">Request a call</a>
+          <a href="#pricing" class="btn btnOutline btnLg">See pricing</a>
+        </div>
+        <div class="heroBadges">
+          <div class="heroBadge">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#10B981" stroke-width="1.4"/><path d="M5 8l2 2 4-4" stroke="#10B981" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            48-Hour Delivery
+          </div>
+          <div class="heroBadge">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#10B981" stroke-width="1.4"/><path d="M5 8l2 2 4-4" stroke="#10B981" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Zero System Access Required
+          </div>
+          <div class="heroBadge">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#10B981" stroke-width="1.4"/><path d="M5 8l2 2 4-4" stroke="#10B981" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            OSINT-Based &amp; Legal
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Dashboard Preview -->
+      <div class="heroRight" data-reveal>
+        <div class="heroDash" id="heroDash">
+          <div class="dashBar">
+            <div class="dashDots" aria-hidden="true">
+              <div class="dashDot r"></div>
+              <div class="dashDot y"></div>
+              <div class="dashDot g"></div>
+            </div>
+            <span class="dashTitle">SME Shield — Threat Dashboard</span>
+          </div>
+          <div class="dashMeta">
+            <div style="display:flex;align-items:center;"><span class="dashMetaDot pulsing"></span><span id="heroMetaStatus">LIVE RECONNAISSANCE</span></div>
+            <div><span class="dashMetaLabel">TARGET:</span><span class="dashMetaVal" id="heroTargetDomain">exampledomain.com</span></div>
+            <div><span class="dashMetaLabel">IP:</span><span class="dashMetaVal" id="heroTargetIp">84.200.223.1</span></div>
+          </div>
+          <div class="dashBody">
+            <div class="dashScanBar" id="heroScanBar"><div class="dashScanBarFill" id="heroScanBarFill"></div></div>
+            <div class="dashScanStatus" id="heroScanStatus"><span class="scanDot"></span><span id="heroScanText">Deep Scan</span></div>
+            <div class="dashContentFade" id="heroDashContent">
+              <div class="dashTopRow">
+                <div class="scoreRing" id="heroScoreRing">
+                  <svg viewBox="0 0 100 100">
+                    <circle class="scoreTrack" cx="50" cy="50" r="45"/>
+                    <circle class="scoreFill" id="heroScoreFill" cx="50" cy="50" r="45"/>
+                  </svg>
+                  <div class="scoreValue">
+                    <div class="scoreNum" id="heroScoreNum">0</div>
+                    <div class="scoreLbl">Risk Score</div>
+                  </div>
+                </div>
+                <div class="dashMetrics">
+                  <div class="dashMetric">
+                    <span class="dashMetricLabel">Critical Exposure</span>
+                    <span class="dashMetricVal crit" id="heroMetricCrit">—</span>
+                  </div>
+                  <div class="dashMetric">
+                    <span class="dashMetricLabel">Leaked Credentials</span>
+                    <span class="dashMetricVal warn" id="heroMetricLeak">—</span>
+                  </div>
+                  <div class="dashMetric">
+                    <span class="dashMetricLabel">Exposed Ports</span>
+                    <span class="dashMetricVal warn" id="heroMetricPorts">—</span>
+                  </div>
+                </div>
+              </div>
+              <div class="dashChecks" id="heroDashChecks"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ TRUST BAR ═══ -->
+<div class="trustBar">
+  <div class="wrap">
+    <div class="trustGrid" data-reveal>
+      <div class="trustStat">
+        <div class="trustNum">50%</div>
+        <div class="trustLabel">Of UK SMEs experienced a breach<br>in the last year</div>
+      </div>
+      <div class="trustDivider"></div>
+      <div class="trustStat">
+        <div class="trustNum">£3.4k</div>
+        <div class="trustLabel">Average cost of a breach<br>for a small business</div>
+      </div>
+      <div class="trustDivider"></div>
+      <div class="trustStat">
+        <div class="trustNum">90%</div>
+        <div class="trustLabel">Of attacks start with a<br>publicly-visible exposure</div>
+      </div>
+      <div class="trustDivider"></div>
+      <div class="trustStat">
+        <div class="trustNum">48hr</div>
+        <div class="trustLabel">From domain submission to your<br>actionable report</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══ EXPOSURE INTELLIGENCE DASHBOARD ═══ -->
+<section class="section dashSection sectionGlow" id="platform" aria-labelledby="platformTitle">
+  <div class="wrapWide">
+    <div class="sectionHeader center" data-reveal>
+      <div class="eyebrow" style="justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L13.5 9.5L20 8L14.5 12.5L16 19L12 15.5L8 19L9.5 12.5L4 8L10.5 9.5L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>Exposure Intelligence Platform</div>
+      <h2 class="sectionTitle" id="platformTitle">Complete visibility into your<br><em>external attack surface</em></h2>
+      <p class="sectionSub">Every assessment produces an intelligence report covering eight critical exposure categories — from credential leaks and email authentication to exposed infrastructure and certificate transparency.</p>
+    </div>
+
+    <div class="dashPreview" data-reveal>
+      <div class="dashPreviewBar">
+        <div class="dashPreviewTitle">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="vertical-align:-2px;margin-right:6px;"><path d="M7 1L2 3.5V6.5C2 9.87 4.13 12.5 7 13.5C9.87 12.5 12 9.87 12 6.5V3.5L7 1Z" stroke="#00D4AA" stroke-width="1.2" stroke-linecap="round"/></svg>
+          SME Shield — Threat Exposure Assessment
+        </div>
+        <div class="dashPreviewLive">
+          <div class="liveDot"></div>
+          Assessment Complete
+        </div>
+      </div>
+
+      <div class="dashPreviewBody">
+        <div class="dashPreviewGrid">
+
+          <!-- Left: Score + Summary -->
+          <div class="dashLeft">
+            <div class="bigScore">
+              <span class="bigScoreLabel">Exposure Score</span>
+              <div class="bigScoreRing" id="bigScoreRing">
+                <svg viewBox="0 0 140 140">
+                  <circle class="bigScoreTrack" cx="70" cy="70" r="63"/>
+                  <circle class="bigScoreFill" id="bigScoreFill" cx="70" cy="70" r="63"/>
+                </svg>
+                <div class="bigScoreValue">
+                  <div class="bigScoreNum" id="bigScoreNum">0</div>
+                  <div class="bigScoreOf">/ 100</div>
+                </div>
+              </div>
+              <div class="bigScoreGrade">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1L1 9h8L5 1z" stroke="#EF4444" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 4v2M5 7.5v.01" stroke="#EF4444" stroke-width="1.2" stroke-linecap="round"/></svg>
+                High Risk — Immediate Action Required
+              </div>
+            </div>
+            <div class="dashSummaryCards">
+              <div class="dashSummaryCard">
+                <span class="dashSummaryLabel">Critical Findings</span>
+                <span class="dashSummaryVal crit">3</span>
+              </div>
+              <div class="dashSummaryCard">
+                <span class="dashSummaryLabel">High Findings</span>
+                <span class="dashSummaryVal warn">5</span>
+              </div>
+              <div class="dashSummaryCard">
+                <span class="dashSummaryLabel">Medium Findings</span>
+                <span class="dashSummaryVal warn">4</span>
+              </div>
+              <div class="dashSummaryCard">
+                <span class="dashSummaryLabel">Informational</span>
+                <span class="dashSummaryVal ok">6</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Findings Table -->
+          <div class="dashRight">
+            <div class="findingsPanel">
+            <table class="findingsTable">
+              <colgroup>
+                <col class="col-sev">
+                <col class="col-finding">
+                <col class="col-cat">
+                <col class="col-status">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Finding</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="findingsTableBody">
+                <tr class="threat-pop">
+                  <td><span class="sevBadge critical">Critical</span></td>
+                  <td class="finding-text">No DMARC policy configured</td>
+                  <td class="finding-cat">Email Security</td>
+                  <td><span class="statusPill open">Open</span></td>
+                </tr>
+                <tr class="threat-pop">
+                  <td><span class="sevBadge critical">Critical</span></td>
+                  <td class="finding-text">RDP exposed on public IP</td>
+                  <td class="finding-cat">Infrastructure</td>
+                  <td><span class="statusPill open">Open</span></td>
+                </tr>
+                <tr class="threat-pop">
+                  <td><span class="sevBadge critical">Critical</span></td>
+                  <td class="finding-text">3 credentials in breach databases</td>
+                  <td class="finding-cat">Credential Exposure</td>
+                  <td><span class="statusPill open">Open</span></td>
+                </tr>
+                <tr class="threat-pop">
+                  <td><span class="sevBadge high">High</span></td>
+                  <td class="finding-text">SPF record overly permissive</td>
+                  <td class="finding-cat">Email Security</td>
+                  <td><span class="statusPill open">Open</span></td>
+                </tr>
+                <tr class="threat-pop">
+                  <td><span class="sevBadge high">High</span></td>
+                  <td class="finding-text">SSL certificate expires in 12 days</td>
+                  <td class="finding-cat">Certificate</td>
+                  <td><span class="statusPill monitor">Monitoring</span></td>
+                </tr>
+                <tr class="threat-pop">
+                  <td><span class="sevBadge medium">Medium</span></td>
+                  <td class="finding-text">Registrant details exposed in WHOIS</td>
+                  <td class="finding-cat">Registration</td>
+                  <td><span class="statusPill open">Open</span></td>
+                </tr>
+                <tr class="threat-pop">
+                  <td><span class="sevBadge medium">Medium</span></td>
+                  <td class="finding-text">Subdomain dev.example.co.uk unpatched</td>
+                  <td class="finding-cat">Shadow IT</td>
+                  <td><span class="statusPill open">Open</span></td>
+                </tr>
+                <tr class="threat-pop">
+                  <td><span class="sevBadge low">Low</span></td>
+                  <td class="finding-text">Security headers missing on main site</td>
+                  <td class="finding-cat">Web Application</td>
+                  <td><span class="statusPill info">Informational</span></td>
+                </tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="dashPreviewFooter">
+        <div class="dashPreviewFootNote">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="vertical-align:-2px;margin-right:4px;"><circle cx="6" cy="6" r="5" stroke="#334155" stroke-width="1.2"/><path d="M6 4v2.5M6 8v.01" stroke="#334155" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Simulated data shown for demonstration purposes. Actual reports are tailored to your organisation's external footprint.
+        </div>
+        <a href="#contact" class="btn btnPrimary btnSm">Request Your Assessment →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<!-- ═══ REPORT PREVIEW ═══ -->
+<section class="section sectionAlt sectionBorder sectionGlow" id="report" aria-labelledby="reportTitle">
+  <div class="wrap">
+    <div class="reportLayout">
+      <div data-reveal>
+        <div class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L13.5 9.5L20 8L14.5 12.5L16 19L12 15.5L8 19L9.5 12.5L4 8L10.5 9.5L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>Intelligence Deliverable</div>
+        <h2 class="sectionTitle" id="reportTitle">A report built for<br><span class="underline-draw-loop">decision-makers</span></h2>
+        <p class="sectionSub" style="margin-bottom:36px;">Not a raw scanner export. A structured intelligence document that non-technical leadership can understand and technical teams can act on.</p>
+
+        <div class="reportFeatures">
+          <div class="reportFeature">
+            <div class="reportFeatureIcon">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="12" rx="1.5" stroke="#00D4AA" stroke-width="1.3"/><path d="M6 7h6M6 10h4" stroke="#00D4AA" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <div class="reportFeatureTitle">Executive Summary</div>
+              <div class="reportFeatureDesc">Board-ready overview of your organisation's external risk posture. Written for business leaders, not security engineers.</div>
+            </div>
+          </div>
+          <div class="reportFeature">
+            <div class="reportFeatureIcon">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="#00D4AA" stroke-width="1.3"/><path d="M9 6v3l2 1.5" stroke="#00D4AA" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <div class="reportFeatureTitle">Severity-Ranked Findings</div>
+              <div class="reportFeatureDesc">Every finding classified by exploitability and impact. Critical issues surfaced first, with clear context on why they matter.</div>
+            </div>
+          </div>
+          <div class="reportFeature">
+            <div class="reportFeatureIcon">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6 9l2.5 2.5L13 6" stroke="#00D4AA" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <div class="reportFeatureTitle">Remediation Roadmap</div>
+              <div class="reportFeatureDesc">Step-by-step fix guidance for each finding. Hand this directly to your IT team or managed service provider.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-reveal>
+        <div class="reportPreviewCard">
+          <div class="reportPreviewHeader">
+            <div class="reportPreviewHeaderLeft">
+              <div class="reportPreviewBadge">Confidential</div>
+              <span class="reportPreviewTitle">Threat Exposure Assessment</span>
+            </div>
+            <span class="reportPreviewDate">June 2025</span>
+          </div>
+          <div class="reportPreviewBody">
+            <div class="reportExecSummary">
+              <div class="reportExecLabel">Executive Summary</div>
+              <div class="reportExecText">This assessment identified <strong style="color:var(--danger)">3 critical</strong> and <strong style="color:#F97316">5 high-severity</strong> findings across your external attack surface. Your organisation's email domain is spoofable, remote desktop services are exposed to the public internet, and employee credentials have been found in breach databases. Immediate remediation is recommended.</div>
+            </div>
+            <div class="reportBarChart" id="reportBars">
+              <div class="reportBar">
+                <span class="reportBarLabel" style="color:var(--danger)">Critical</span>
+                <div class="reportBarTrack"><div class="reportBarFill crit" style="width:0%" data-width="37%"></div></div>
+                <span class="reportBarVal">3</span>
+              </div>
+              <div class="reportBar">
+                <span class="reportBarLabel" style="color:#F97316">High</span>
+                <div class="reportBarTrack"><div class="reportBarFill high" style="width:0%" data-width="62%"></div></div>
+                <span class="reportBarVal">5</span>
+              </div>
+              <div class="reportBar">
+                <span class="reportBarLabel" style="color:var(--warn)">Medium</span>
+                <div class="reportBarTrack"><div class="reportBarFill med" style="width:0%" data-width="50%"></div></div>
+                <span class="reportBarVal">4</span>
+              </div>
+              <div class="reportBar">
+                <span class="reportBarLabel" style="color:var(--ok)">Low</span>
+                <div class="reportBarTrack"><div class="reportBarFill low" style="width:0%" data-width="75%"></div></div>
+                <span class="reportBarVal">6</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ INDUSTRY SOLUTIONS ═══ -->
+<section class="section sectionBorder" id="industries" aria-labelledby="industriesTitle">
+  <div class="wrap">
+    <div class="sectionHeader center" data-reveal>
+      <div class="eyebrow" style="justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L13.5 9.5L20 8L14.5 12.5L16 19L12 15.5L8 19L9.5 12.5L4 8L10.5 9.5L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>Industry Solutions</div>
+      <h2 class="sectionTitle" id="industriesTitle">Tailored intelligence for<br><em>regulated sectors</em></h2>
+      <p class="sectionSub">Every industry has different regulatory obligations and threat profiles. Our assessments are contextualised to your sector's specific risk landscape.</p>
+    </div>
+
+    <div class="industryGrid" data-reveal>
+      <div class="industryCard">
+        <div class="industryIcon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3L4 7v4c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V7l-8-4z" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round"/><path d="M9 12l2 2 4-4" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="industryTitle">Legal</div>
+        <div class="industryDesc">SRA compliance, client confidentiality, conveyancing fraud prevention</div>
+      </div>
+      <div class="industryCard">
+        <div class="industryIcon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2v4M4 8h16M6 8v10a2 2 0 002 2h8a2 2 0 002-2V8" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12h4M10 15h4" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <div class="industryTitle">Finance</div>
+        <div class="industryDesc">FCA regulation, payment data protection, invoice fraud mitigation</div>
+      </div>
+      <div class="industryCard">
+        <div class="industryIcon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM16 21v-2a4 4 0 00-8 0v2" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 8h.01M18 12h.01M18 16h.01" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <div class="industryTitle">Healthcare</div>
+        <div class="industryDesc">Patient data protection, NHS supply chain requirements, DSPT alignment</div>
+      </div>
+      <div class="industryCard">
+        <div class="industryIcon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 21h18M5 21V7l7-4 7 4v14" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 21v-4h6v4M9 10h.01M15 10h.01M9 14h.01M15 14h.01" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <div class="industryTitle">Manufacturing</div>
+        <div class="industryDesc">OT/IT boundary exposure, supply chain risk, IP protection</div>
+      </div>
+      <div class="industryCard">
+        <div class="industryIcon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 8h16M8 4v16" stroke="#00D4AA" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <div class="industryTitle">Retail</div>
+        <div class="industryDesc">PCI DSS scope, e-commerce security, customer data protection</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ PRICING ═══ -->
+<section class="section sectionAlt sectionBorder" id="pricing" aria-labelledby="pricingTitle">
+  <div class="wrap">
+    <div class="sectionHeader center" data-reveal>
+      <div class="eyebrow" style="justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L13.5 9.5L20 8L14.5 12.5L16 19L12 15.5L8 19L9.5 12.5L4 8L10.5 9.5L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>Pricing</div>
+      <h2 class="sectionTitle" id="pricingTitle">Transparent pricing.<br><em>No retainer required.</em></h2>
+      <p class="sectionSub">A one-off snapshot, or continuous monitoring — choose what fits.</p>
+    </div>
+
+    <div class="pricingGrid" data-reveal>
+      <div class="pricingCard">
+        <div class="pricingTier">One-off Report</div>
+        <div class="pricingAmt"><sup>£</sup>99</div>
+        <div class="pricingCad">Single domain · delivered in 48 hours</div>
+        <div class="pricingDivider"></div>
+        <ul class="pricingFeatures" role="list">
+          <li>Full eight-point public exposure scan</li>
+          <li>Branded PDF with traffic-light risk score</li>
+          <li>Plain-English findings and context</li>
+          <li>Prioritised fix recommendations</li>
+          <li>30-minute walkthrough call included</li>
+        </ul>
+        <a href="#contact" class="btn btnOutline">Request a report</a>
+      </div>
+      <div class="pricingCard featured">
+        <div class="pricingTier">Monthly Monitoring</div>
+        <div class="pricingAmt"><sup>£</sup>149</div>
+        <div class="pricingCad">Per month · no contract · cancel anytime</div>
+        <div class="pricingDivider"></div>
+        <ul class="pricingFeatures" role="list">
+          <li>Everything in the one-off report</li>
+          <li>Monthly re-scan with change detection</li>
+          <li>Email alert when new issues emerge</li>
+          <li>Quarterly summary for your records</li>
+          <li>Priority response on new threat alerts</li>
+          <li>Ongoing security advice by email</li>
+        </ul>
+        <a href="#contact" class="btn btnPrimary">Start monitoring</a>
+      </div>
+    </div>
+    <p class="pricingFootnote">Not sure which fits? <a href="#contact">Book a free call</a> — we'll give you an honest answer.</p>
+  </div>
+</section>
+
+
+<!-- ═══ CONTACT ═══ -->
+<section class="section sectionAlt sectionBorder" id="contact" aria-labelledby="contactTitle">
+  <div class="wrap">
+    <div class="contactGrid">
+      <div data-reveal>
+        <div class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L13.5 9.5L20 8L14.5 12.5L16 19L12 15.5L8 19L9.5 12.5L4 8L10.5 9.5L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>Request a call</div>
+        <h2 class="contactTitle" id="contactTitle">Start with a conversation</h2>
+        <p class="contactBody">Tell us about your organisation and we'll schedule a 20-minute consultation. We'll review your external exposure live on the call and provide an honest assessment of your risk posture — no obligation.</p>
+
+        <div class="contactFeatures">
+          <div class="contactFeature">
+            <div class="contactFeatureIcon">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5" stroke="#00D4AA" stroke-width="1.2"/><path d="M7 4.5v2.5l2 1" stroke="#00D4AA" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="contactFeatureText">
+              <strong>Live Exposure Review</strong>
+              We run a real-time check on your domain during the call — you see actual findings, not hypothetical scenarios.
+            </div>
+          </div>
+          <div class="contactFeature">
+            <div class="contactFeatureIcon">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-5" stroke="#00D4AA" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="contactFeatureText">
+              <strong>Sector-Specific Guidance</strong>
+              We contextualise risks for your industry — regulatory obligations, common attack vectors, and what your peers are doing about them.
+            </div>
+          </div>
+          <div class="contactFeature">
+            <div class="contactFeatureIcon">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2L3 4.5v3C3 10.5 5 12.5 7 13c2-.5 4-2.5 4-5.5v-3L7 2z" stroke="#00D4AA" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="contactFeatureText">
+              <strong>No-Obligation Assessment</strong>
+              If your exposure is minimal, we'll tell you. We'd rather build trust than push a service you don't need.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="formPanel" role="form" aria-label="Request assessment form" data-reveal>
+        <div id="formContent">
+          <div class="formHeading">Request your assessment</div>
+          <div class="formSubhead">We respond within 24 hours.</div>
+          <div class="hp" aria-hidden="true" tabindex="-1">
+            <input type="text" name="website_url" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="formRow">
+            <div class="formGroup">
+              <label class="formLabel" for="fname">First name <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="fname" class="formInput" placeholder="James" autocomplete="given-name" maxlength="50" aria-required="true">
+              <div class="formError" id="fname-err" role="alert">Required</div>
+            </div>
+            <div class="formGroup">
+              <label class="formLabel" for="lname">Last name <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="lname" class="formInput" placeholder="Richardson" autocomplete="family-name" maxlength="50" aria-required="true">
+              <div class="formError" id="lname-err" role="alert">Required</div>
+            </div>
+          </div>
+          <div class="formGroup">
+            <label class="formLabel" for="company">Organisation <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="company" class="formInput" placeholder="Richardson &amp; Partners LLP" autocomplete="organization" maxlength="100" aria-required="true">
+            <div class="formError" id="company-err" role="alert">Required</div>
+          </div>
+          <div class="formRow">
+            <div class="formGroup">
+              <label class="formLabel" for="email">Business email <span class="req" aria-hidden="true">*</span></label>
+              <input type="email" id="email" class="formInput" placeholder="james@yourfirm.co.uk" autocomplete="email" maxlength="100" aria-required="true">
+              <div class="formError" id="email-err" role="alert">Valid email required</div>
+            </div>
+            <div class="formGroup">
+              <label class="formLabel" for="phone">Phone (optional)</label>
+              <input type="tel" id="phone" class="formInput" placeholder="+44 7700 900000" autocomplete="tel" maxlength="20">
+            </div>
+          </div>
+          <div class="formGroup">
+            <label class="formLabel" for="domain">Primary domain <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="domain" class="formInput" placeholder="yourfirm.co.uk" autocomplete="off" maxlength="100" spellcheck="false" aria-required="true">
+            <div class="formError" id="domain-err" role="alert">Required</div>
+          </div>
+          <div class="formRow">
+            <div class="formGroup">
+              <label class="formLabel" for="sector">Industry <span class="req" aria-hidden="true">*</span></label>
+              <select id="sector" class="formSelect" aria-required="true">
+                <option value="" disabled selected>Select industry</option>
+                <option value="legal">Legal / Professional Services</option>
+                <option value="finance">Finance / Accountancy</option>
+                <option value="healthcare">Healthcare / Medical</option>
+                <option value="manufacturing">Manufacturing / Engineering</option>
+                <option value="property">Property / Real Estate</option>
+                <option value="retail">Retail / E-commerce</option>
+                <option value="construction">Construction</option>
+                <option value="charity">Charity / Non-profit</option>
+                <option value="other">Other</option>
+              </select>
+              <div class="formError" id="sector-err" role="alert">Required</div>
+            </div>
+            <div class="formGroup">
+              <label class="formLabel" for="employees">Organisation size</label>
+              <select id="employees" class="formSelect">
+                <option value="" disabled selected>Select size</option>
+                <option value="1-10">1–10 employees</option>
+                <option value="11-50">11–50 employees</option>
+                <option value="51-200">51–200 employees</option>
+                <option value="201-500">201–500 employees</option>
+                <option value="500+">500+ employees</option>
+              </select>
+            </div>
+          </div>
+          <div class="formGroup">
+            <label class="formLabel" for="notes">Anything else we should know?</label>
+            <textarea id="notes" class="formTextarea" placeholder="Specific concerns, compliance requirements, recent incidents..." maxlength="1000"></textarea>
+          </div>
+          <button class="formSubmit" id="submitBtn" type="button">
+            Request a call
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1.5 7h11M8.5 3L12.5 7l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="formNote">Your information is processed securely and never shared with third parties.</p>
+        </div>
+        <div class="formSuccess" id="formSuccess" aria-live="polite">
+          <div class="successCircle" aria-hidden="true">✓</div>
+          <div class="successTitle">Assessment Requested</div>
+          <p class="successMsg">We'll confirm your consultation within 24 hours. In the meantime, we'll begin preliminary reconnaissance on your domain so the conversation starts with real findings.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="wrap">
+    <div class="footerInner">
+      <div class="footerLeft">
+        <a href="#" class="logo" aria-label="SME Shield home">
+          <div class="logoMark" aria-hidden="true">
+            <svg width="20" height="22" viewBox="0 0 20 22" fill="none">
+              <path d="M10 2L3 5.5v5.5c0 5 3.5 9.5 7 10.5 3.5-1 7-5.5 7-10.5V5.5L10 2z" stroke="url(#logoGradFooter)" stroke-width="2" stroke-linejoin="round" fill="none"/>
+              <path d="M10 5.5L5.5 7.75v3.25c0 3.3 2.3 6.3 4.5 7 2.2-.7 4.5-3.7 4.5-7V7.75L10 5.5z" fill="url(#logoGradFooter)" opacity="0.15"/>
+              <path d="M6.5 11l2.5 2.5 5-5" stroke="#00D4AA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="logoGradFooter" x1="3" y1="2" x2="17" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#00D4AA"/>
+                  <stop offset="1" stop-color="#3B82F6"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <span class="logoText">SME<span>Shield</span></span>
+        </a>
+        <p class="footerDesc">External attack surface intelligence and cyber exposure management for UK organisations.</p>
+      </div>
+      <ul class="footerLinks" role="list">
+        <li><a href="#platform">Platform</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#industries">Industries</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+      </ul>
+      <span class="footerCopy">© 2025 SME Shield · Sheffield, United Kingdom</span>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+(function() {
+  'use strict';
+
+  /* ─── NAV SCROLL ─── */
+  var nav = document.getElementById('nav');
+  function onScroll() { nav.classList.toggle('scrolled', window.scrollY > 20); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ─── MOBILE MENU ─── */
+  var hamburger = document.getElementById('hamburgerBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  var menuOpen = false;
+  hamburger.addEventListener('click', function() {
+    menuOpen = !menuOpen;
+    hamburger.setAttribute('aria-expanded', menuOpen);
+    mobileMenu.setAttribute('aria-hidden', !menuOpen);
+    mobileMenu.classList.toggle('open', menuOpen);
+  });
+  window.closeMobile = function() {
+    menuOpen = false;
+    hamburger.setAttribute('aria-expanded', false);
+    mobileMenu.setAttribute('aria-hidden', true);
+    mobileMenu.classList.remove('open');
+  };
+
+  /* ─── SCROLL REVEAL ─── */
+  var revealEls = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+
+          // Stagger children
+          var children = entry.target.querySelectorAll('.industryCard, .trustStat, .reportFeature, .pricingCard');
+          children.forEach(function(child, i) {
+            child.style.opacity = '0';
+            child.style.transform = 'translateY(16px)';
+            child.style.transition = 'opacity .5s ease, transform .5s ease';
+            setTimeout(function() { child.style.opacity = '1'; child.style.transform = 'none'; }, i * 100);
+          });
+
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(function(el) { revealObserver.observe(el); });
+  } else {
+    revealEls.forEach(function(el) { el.classList.add('revealed'); });
+  }
+
+  /* ─── ANIMATED COUNTERS ─── */
+  var counted = false;
+  function animateCounters() {
+    if (counted) return;
+    counted = true;
+    document.querySelectorAll('[data-count]').forEach(function(el) {
+      var target = parseInt(el.getAttribute('data-count'));
+      var duration = 1800;
+      var start = 0;
+      var startTime = null;
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        var progress = Math.min((timestamp - startTime) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(eased * target) + (target >= 100 ? '+' : '');
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  var trustBar = document.querySelector('.trustBar');
+  if (trustBar && 'IntersectionObserver' in window) {
+    var counterObserver = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) { animateCounters(); counterObserver.unobserve(trustBar); }
+    }, { threshold: 0.3 });
+    counterObserver.observe(trustBar);
+  }
+
+  /* ─── SCORE RING ANIMATIONS ─── */
+  var SCORE_CIRC = 283;
+
+  function setScoreRing(fillEl, score, circ) {
+    if (!fillEl) return;
+    circ = circ || SCORE_CIRC;
+    fillEl.style.strokeDasharray = circ;
+    var offset = circ - (score / 100) * circ;
+    fillEl.style.strokeDashoffset = offset;
+    if (score >= 65) fillEl.style.stroke = '#EF4444';
+    else if (score >= 40) fillEl.style.stroke = '#F59E0B';
+    else fillEl.style.stroke = '#10B981';
+  }
+
+  function animateScoreRing(fillId, numId, targetScore, circ) {
+    var fill = document.getElementById(fillId);
+    var num = document.getElementById(numId);
+    if (!fill || !num) return;
+    circ = circ || SCORE_CIRC;
+
+    fill.style.strokeDashoffset = circ;
+    requestAnimationFrame(function() {
+      setScoreRing(fill, targetScore, circ);
+    });
+
+    var duration = 1800;
+    var startTime = null;
+    function step(timestamp) {
+      if (!startTime) startTime = timestamp;
+      var progress = Math.min((timestamp - startTime) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      num.textContent = Math.floor(eased * targetScore);
+      if (progress < 1) requestAnimationFrame(step);
+      else {
+        if (targetScore >= 65) num.style.color = '#EF4444';
+        else if (targetScore >= 40) num.style.color = '#F59E0B';
+        else num.style.color = '#10B981';
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ─── HERO DASHBOARD CYCLING (StealthWriter-style) ─── */
+  var heroTargets = [
+    {
+      domain: 'exampledomain.com',
+      ip: '84.200.223.1',
+      score: 72, crit: 3, leak: 7, ports: 4,
+      checks: [
+        { dot: 'crit', label: 'DMARC Spoofing Protection', sub: 'Policy check: missing or none', badge: 'Spoofable', cls: 'crit' },
+        { dot: 'crit', label: 'Exposed Service (RDP)', sub: 'Port 3389/TCP exposed publicly', badge: 'Critical Exposure', cls: 'crit' },
+        { dot: 'warn', label: 'SSL/TLS Certificate', sub: 'Expiry check: 12 days remaining', badge: 'Expires Soon', cls: 'warn' },
+        { dot: 'ok', label: 'DNS Zone Health', sub: 'Records verified: no warnings', badge: 'Secure', cls: 'ok' }
+      ]
+    },
+    {
+      domain: 'acme-logistics.co.uk',
+      ip: '92.18.44.12',
+      score: 45, crit: 1, leak: 2, ports: 1,
+      checks: [
+        { dot: 'warn', label: 'SPF Record Configuration', sub: 'Softfail policy detected', badge: 'Review Needed', cls: 'warn' },
+        { dot: 'crit', label: 'Credential Leak Detected', sub: '2 emails in breach database', badge: 'Exposed', cls: 'crit' },
+        { dot: 'ok', label: 'DMARC Policy', sub: 'p=reject configured correctly', badge: 'Protected', cls: 'ok' },
+        { dot: 'ok', label: 'Open Port Scan', sub: 'No critical ports exposed', badge: 'Secure', cls: 'ok' }
+      ]
+    },
+    {
+      domain: 'northern-dental.nhs.uk',
+      ip: '195.62.88.7',
+      score: 88, crit: 5, leak: 12, ports: 6,
+      checks: [
+        { dot: 'crit', label: 'RDP Exposed (Port 3389)', sub: 'Publicly accessible remote desktop', badge: 'Critical', cls: 'crit' },
+        { dot: 'crit', label: 'No DMARC Policy', sub: 'Email spoofing possible', badge: 'Spoofable', cls: 'crit' },
+        { dot: 'crit', label: 'Breach Credentials', sub: '12 accounts in known datasets', badge: '12 Found', cls: 'crit' },
+        { dot: 'warn', label: 'Outdated TLS Version', sub: 'TLS 1.0 still enabled on mail server', badge: 'Deprecated', cls: 'warn' }
+      ]
+    },
+    {
+      domain: 'keystone-legal.com',
+      ip: '78.141.203.55',
+      score: 31, crit: 0, leak: 0, ports: 0,
+      checks: [
+        { dot: 'ok', label: 'Email Authentication', sub: 'SPF, DKIM & DMARC all pass', badge: 'Secure', cls: 'ok' },
+        { dot: 'ok', label: 'Port Exposure Scan', sub: 'No services exposed externally', badge: 'Clean', cls: 'ok' },
+        { dot: 'ok', label: 'Credential Monitoring', sub: 'No breaches detected', badge: 'Clear', cls: 'ok' },
+        { dot: 'ok', label: 'SSL Certificate', sub: 'Valid for 247 days', badge: 'Healthy', cls: 'ok' }
+      ]
+    }
+  ];
+
+  var heroCycleIndex = 0;
+  var heroCycleRunning = false;
+
+  function renderHeroChecks(checks) {
+    var container = document.getElementById('heroDashChecks');
+    if (!container) return;
+    container.innerHTML = checks.map(function(c) {
+      return '<div class="dashCheck">' +
+        '<div class="dashCheckLeft">' +
+          '<div class="dashCheckDot ' + c.dot + '"></div>' +
+          '<div class="dashCheckText">' +
+            '<span class="dashCheckLabel">' + c.label + '</span>' +
+            '<span class="dashCheckSub">' + c.sub + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dashCheckRight"><span class="dashCheckBadge ' + c.cls + '">' + c.badge + '</span></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function animateHeroMetrics(target) {
+    ['heroMetricCrit', 'heroMetricLeak', 'heroMetricPorts'].forEach(function(id, i) {
+      var el = document.getElementById(id);
+      var vals = [target.crit, target.leak, target.ports];
+      if (!el) return;
+      var end = vals[i];
+      var start = parseInt(el.textContent) || 0;
+      if (isNaN(start)) start = 0;
+      var duration = 800;
+      var t0 = null;
+      function step(ts) {
+        if (!t0) t0 = ts;
+        var p = Math.min((ts - t0) / duration, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(start + (end - start) * eased);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  function runHeroScan(target, onComplete) {
+    var dash = document.getElementById('heroDash');
+    var scanBar = document.getElementById('heroScanBar');
+    var scanFill = document.getElementById('heroScanBarFill');
+    var scanStatus = document.getElementById('heroScanStatus');
+    var scanText = document.getElementById('heroScanText');
+    var content = document.getElementById('heroDashContent');
+    var metaStatus = document.getElementById('heroMetaStatus');
+    var domainEl = document.getElementById('heroTargetDomain');
+    var ipEl = document.getElementById('heroTargetIp');
+
+    if (!dash || !content) { if (onComplete) onComplete(); return; }
+
+    dash.classList.add('scanning');
+    if (scanBar) scanBar.classList.add('active');
+    if (scanStatus) scanStatus.classList.add('visible');
+    if (scanText) scanText.textContent = 'Scanning…';
+    if (metaStatus) metaStatus.textContent = 'DEEP SCAN IN PROGRESS';
+    content.classList.add('fading');
+
+    var progress = 0;
+    var scanDuration = 2200;
+    var scanStart = null;
+
+    function scanStep(ts) {
+      if (!scanStart) scanStart = ts;
+      progress = Math.min((ts - scanStart) / scanDuration, 1);
+      if (scanFill) scanFill.style.width = (progress * 100) + '%';
+      if (progress < 1) {
+        requestAnimationFrame(scanStep);
+      } else {
+        if (domainEl) {
+          domainEl.classList.add('fading');
+          ipEl.classList.add('fading');
+        }
+        setTimeout(function() {
+          if (domainEl) {
+            domainEl.textContent = target.domain;
+            ipEl.textContent = target.ip;
+            domainEl.classList.remove('fading');
+            domainEl.classList.add('entering');
+            ipEl.classList.remove('fading');
+            ipEl.classList.add('entering');
+            requestAnimationFrame(function() {
+              domainEl.classList.remove('entering');
+              ipEl.classList.remove('entering');
+            });
+          }
+          if (metaStatus) metaStatus.textContent = 'LIVE RECONNAISSANCE';
+          if (scanText) scanText.textContent = 'Deep Scan';
+          renderHeroChecks(target.checks);
+          animateScoreRing('heroScoreFill', 'heroScoreNum', target.score);
+          animateHeroMetrics(target);
+          content.classList.remove('fading');
+          dash.classList.remove('scanning');
+          if (scanBar) scanBar.classList.remove('active');
+          if (scanFill) scanFill.style.width = '0';
+          setTimeout(function() {
+            if (scanStatus) scanStatus.classList.remove('visible');
+          }, 600);
+          if (onComplete) onComplete();
+        }, 350);
+      }
+    }
+    requestAnimationFrame(scanStep);
+  }
+
+  function cycleHeroDashboard() {
+    if (heroCycleRunning) return;
+    heroCycleRunning = true;
+    var target = heroTargets[heroCycleIndex];
+
+    runHeroScan(target, function() {
+      heroCycleIndex = (heroCycleIndex + 1) % heroTargets.length;
+      heroCycleRunning = false;
+      setTimeout(cycleHeroDashboard, 5000);
+    });
+  }
+
+  var heroDashEl = document.getElementById('heroDash');
+  if (heroDashEl) {
+    if ('IntersectionObserver' in window) {
+      var heroDashObserver = new IntersectionObserver(function(entries) {
+        if (entries[0].isIntersecting) {
+          cycleHeroDashboard();
+          heroDashObserver.unobserve(heroDashEl);
+        }
+      }, { threshold: 0.2 });
+      heroDashObserver.observe(heroDashEl);
+    } else {
+      cycleHeroDashboard();
+    }
+  }
+
+  // Big score ring
+  var bigRing = document.getElementById('bigScoreRing');
+  if (bigRing && 'IntersectionObserver' in window) {
+    var bigRingObserver = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) {
+        animateScoreRing('bigScoreFill', 'bigScoreNum', 72, 396);
+        bigRingObserver.unobserve(bigRing);
+        document.querySelectorAll('#findingsTableBody .threat-pop').forEach(function(row) {
+          row.classList.add('animate-in');
+        });
+      }
+    }, { threshold: 0.2 });
+    bigRingObserver.observe(bigRing);
+  }
+
+  /* ─── REPORT BAR CHART ANIMATION ─── */
+  var reportBars = document.getElementById('reportBars');
+  if (reportBars && 'IntersectionObserver' in window) {
+    var barObserver = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) {
+        var bars = reportBars.querySelectorAll('.reportBarFill');
+        bars.forEach(function(bar, i) {
+          setTimeout(function() {
+            bar.style.width = bar.getAttribute('data-width');
+          }, i * 150);
+        });
+        barObserver.unobserve(reportBars);
+      }
+    }, { threshold: 0.3 });
+    barObserver.observe(reportBars);
+  }
+
+  /* ─── FORM HANDLING ─── */
+  function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function setErr(id, show) {
+    var el = document.getElementById(id);
+    var err = document.getElementById(id + '-err');
+    if (!el || !err) return;
+    el.classList.toggle('invalid', show);
+    err.classList.toggle('show', show);
+  }
+
+  ['fname', 'lname', 'company', 'email', 'domain'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', function() { setErr(id, false); });
+  });
+  ['sector'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', function() { setErr(id, false); });
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', function() {
+    var hp = document.querySelector('.hp input');
+    if (hp && hp.value) return;
+
+    var fname = document.getElementById('fname').value.trim();
+    var lname = document.getElementById('lname').value.trim();
+    var company = document.getElementById('company').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var domain = document.getElementById('domain').value.trim();
+    var sector = document.getElementById('sector').value;
+
+    var ok = true;
+    if (!fname) { setErr('fname', true); ok = false; } else setErr('fname', false);
+    if (!lname) { setErr('lname', true); ok = false; } else setErr('lname', false);
+    if (!company) { setErr('company', true); ok = false; } else setErr('company', false);
+    if (!isEmail(email)) { setErr('email', true); ok = false; } else setErr('email', false);
+    if (!domain) { setErr('domain', true); ok = false; } else setErr('domain', false);
+    if (!sector) { setErr('sector', true); ok = false; } else setErr('sector', false);
+    if (!ok) return;
+
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid transparent;border-top-color:#060B14;border-radius:50%;animation:btnSpin .7s linear infinite;"></span>&nbsp;Processing…';
+
+    setTimeout(function() {
+      document.getElementById('formContent').style.display = 'none';
+      var s = document.getElementById('formSuccess');
+      s.classList.add('show');
+      s.focus();
+    }, 1600);
+  });
+
+})();
+</script>
+</body>
+</html>
